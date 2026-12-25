@@ -3,6 +3,72 @@
 All notable changes to PerkBridge Connect. Versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [1.5.0-rc.1] - 2026-12-25
+
+First release candidate of 1.5.0. Collects every change since 1.4.0-rc.2.
+
+### Added
+
+- PerkBridge Time Machine at `/tm/`: datasets (CSV import or copy from an MT5 account), venue profiles, back-tests of library strategies and external programs, trades on the chart, report, compare, cost stress test, strategy log. Needs the `backtest` licence feature and a server tagged `backtest=allowed`.
+- Back-test data gaps: listed by cause before a run, with trading hours from an account, holiday marks, copy or import of missing ranges, and Run anyway.
+- Validation of the simulation against an MT5 account's history or a Strategy Tester report.
+- Optimisation: grid, random and genetic search, walk-forward cycles, Use these settings.
+- Criteria per bar for strategies, in Time Machine and as Criteria lanes in Edge Lab.
+- Edge Lab in Chart: Python indicators (edges) with editor, live preview, tests, multi-file edges, revision history, replay over a range, sharing, and an optional AI assistant that proposes changes as a diff.
+- Deploy as strategy from an edge, a Strategies page and account tab in Chart, and a strategy Activity tab.
+- Chart Statistics page: breakdowns, R figures, MFE/MAE, news impact, correlations, exit what-if, ZIP export and PDF report.
+- Chart: orders placed and modified by dragging on the chart, hand drawing tools, Measure tool, Calendar page, Protect position panel, configurable bar width, add accounts and symbols from Chart.
+- MT5 Expert Advisors in the strategy library: upload, per-server switch, deploy to the account's terminal, dry run and live, logs, metrics, alerts, change version.
+- Exact risk for MT5 orders in the Chart ticket, the Connect New order form, Embedded risk accounts and strategies.
+- Market holiday list per account and the Holiday closes only market-close choice.
+- Exchange holiday calendars: upload under Administration › Calendar › Market holidays, download the calendars PerkBridge publishes, attach to accounts.
+- Stale price feed detection for MT5 accounts: `FEED_STALE` alert, Health card, account banner, Chart badge, Cockpit filter, and an Observe only / Refuse switch per account.
+- Fleet Cockpit Load page and strategy Trading API alerts.
+- Stages and zones for servers: stage rule, automatic placement on create, standby in another zone.
+- User-written connectors in Python and Go, with demo check, live approval, connector logs and account switch to a new version, and PerkBridge's own connector list. Needs the `venue_custom` licence feature.
+- Licence features `backtest`, `venue_custom` and `chart_indicators_unlimited`; a per-user edge limit from the licence.
+- `nile-install cleanup` with a sized plan and schedule, and automatic disk cleanup set from a server's Health card.
+- An alert for every trading hold; `SWITCH_STUCK` explains a switch stuck reconciling.
+
+### Changed
+
+- Indicators in Chart are now called edges, in Edge Lab.
+- Administration › Economic calendar is now Administration › Calendar.
+- `money` and `percent_balance` stops convert with the loss tick value and take profits with the profit tick value; levels can move on cross-currency symbols, including protections of open positions.
+- The daily and per-minute order limits count only orders that open a position.
+- Slack, Telegram and email alerts are formatted more clearly.
+- An order that expires unsent says what held it back.
+- Old pre-upgrade and manual backups are pruned; answered read-only polling commands are purged after 7 days.
+- The price-history RAM disk default is 512 MiB.
+- Run setup again turns on back-tests in an existing server's policy.
+- The Python strategy runtime pins `perkbridge-connect` 1.14.0.
+- PostgreSQL in Compose mode now runs in `nile/postgres` (PostgreSQL 16.16 on Alpine); the data directory is kept, the upgrade refuses a database or index without the C collation. (#2124)
+- PerkBridge Identity runs Keycloak 26.8.4 on Eclipse Temurin 21; new `nile-install identity repair` restores account management on upgraded installations. (#2119)
+- Runtime images: MT5 runtime main-a623d87 (bundle default, no BTCUSD qualification report), Python runtime 3.12-main-e57bb16b; both carry High findings (see the release notes). No 24-hour load run.
+- Database migrations 0163 to 0246, expand only (checked; 0194, 0208 and 0226 do not exist).
+- Release quality gate on 9c54c159: 219 PASS, 0 FAIL, 1 NOT VERIFIED (host units, not comparable on the gate server): INCOMPLETE, accepted by the product owner. SonarQube quality gate passed. No 24-hour load run.
+
+### Fixed
+
+- The economic calendar reads the BEA release schedule for the next year when the current year's page is empty, so the BEA (USD) source no longer stops syncing at the turn of the year. (#2105)
+- A calendar value whose event the terminal cannot read no longer fails the whole news read, so news rules can decide again.
+- The Chart's last bar follows the live quote when the terminal gives no forming bar.
+- Order and position labels on the Chart stay at their price.
+- A news band that started mid-bar no longer covers the whole Chart.
+- A setup run cut off by a Control Plane restart ends as failed, with Retry.
+- A repeated DirectConnect placed record is no longer shown as a second Placed step.
+
+### Security
+
+- Go 1.27.5 toolchain and builder images: standard library CVE-2026-97044, CVE-2026-97047, CVE-2026-97048, CVE-2026-97049, CVE-2026-97050, CVE-2026-97053.
+- react-router 8.5.3 in the dashboard and nile-setup web (npm audit high finding).
+- Refreshed ca-certificates pin in the MT5 image and the Python runtime base image (3.12.16-slim-trixie).
+- The Fleet Agent reads strategy files without following links or waiting on special files.
+- Connectors: close-only for a broker login that can withdraw money. (#2062)
+- The images in the server bundle carry no Critical or High finding without an assessment (the separate runtime images are not covered, see Known limitations): curl removed from the web image, busybox/ssl_client upgraded, x/net 0.64.0 in the calendar and Caddy, go-jose patched in Caddy, Keycloak 26.8.4 on Temurin, PostgreSQL on Alpine. (#2117, #2119, #2122, #2124, #2138)
+- Sonar findings fixed in the web apps (sort compare functions, regular expressions, labels). (#2137, #2139)
+- One High finding in the bundle (go-jose v3 in Caddy), assessed: fixed by our patch.
+
 ## [1.4.0-rc.2] - 2026-11-27
 
 First published release candidate of 1.4.0 (1.4.0-rc.1 was an internal build and was not published). Collects every change since 1.3.0-rc.1.
